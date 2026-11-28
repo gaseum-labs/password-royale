@@ -1,12 +1,12 @@
-import { Request, Response } from 'express';
+import { Request } from 'express';
 import { Database } from '../database/index.js';
-import { DatabaseUser } from '../database/database.js';
+import { DataUser } from '../database/database.js';
 import { RequestError } from '../error.js';
 
 export const getUserInfo = (
 	req: Request,
 	{ needsAdmin }: { needsAdmin?: boolean } = {},
-): DatabaseUser => {
+): DataUser => {
 	const { userSnowflake } = req.session;
 	if (userSnowflake == null) throw new RequestError('Not logged in', 401);
 

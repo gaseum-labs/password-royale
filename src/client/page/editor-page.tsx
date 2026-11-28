@@ -8,16 +8,17 @@ import {
 } from '../../shared/api.js';
 import { Updater, useImmer } from 'use-immer';
 import { mainActions } from '../store.js';
-import { getAvatarPath, getPicturePath } from '../../shared/asset-path.js';
+import { getPicturePath } from '../../shared/asset-path.js';
 import { original } from 'immer';
 import * as generalStyle from '../util.css.js';
 import * as style from './editor-page.css.js';
-import { TopBar } from './top-bar.js';
+import { TopBar } from '../component/top-bar.js';
 import { clsx } from 'clsx';
 import * as themeStyle from '../theme.css.js';
 import { encodeBinary } from '../../shared/protocol.js';
 import { parseOptionsCode } from '../../shared/options.js';
 import { navigate } from '../nav.js';
+import { AvatarDisplay, getAvatarPath } from '../component/avatar.js';
 
 type UploadedFile = {
 	file: File;
@@ -56,7 +57,7 @@ export const EditorPage = ({ user }: { user: APIUser }) => {
 				style.editorPage,
 			)}
 		>
-			<TopBar user={user} className={style.topBar} />
+			<TopBar avatarPath={getAvatarPath(user)} className={style.topBar} />
 
 			{form == null ? (
 				<ListView
@@ -148,10 +149,7 @@ export const ListView = ({
 					className={style.listItem}
 				>
 					<div className={style.listRow}>
-						<img
-							src={getAvatarPath(rule.user.snowflake)}
-							className={style.avatar}
-						/>
+						<AvatarDisplay path={getAvatarPath(rule.user)} />
 						<span className={style.listFit}>
 							{rule.user.username}
 						</span>
@@ -401,10 +399,7 @@ export const FormView = ({
 	return (
 		<div className={style.formContent}>
 			<div className={style.formRow}>
-				<img
-					src={getAvatarPath(form.user.snowflake)}
-					className={style.avatar}
-				/>
+				<AvatarDisplay path={getAvatarPath(form.user)} />
 				<b>{form.user.username}</b>
 				<span className={style.wide}>
 					Must include

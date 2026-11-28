@@ -6,6 +6,7 @@ import {
 	customIncludesRuleUploadSchema,
 	MeResult,
 	ruleApprovedBodySchema,
+	validateUsername,
 } from '../shared/api.js';
 import fs from 'node:fs/promises';
 import { getContentType } from './content-type.js';
@@ -21,6 +22,7 @@ import {
 import { saveUploadImage } from './database/database.js';
 import { getUserInfo } from './auth/auth-util.js';
 import { RequestError } from './error.js';
+import { short } from '../shared/util.js';
 
 const router = express.Router();
 
@@ -40,7 +42,41 @@ router.get('/auth/me', (req, res) => {
 						username: user.username,
 						snowflake: user.snowflake,
 						isAdmin: user.isAdmin,
+						isGuest: user.isGuest,
 					},
+	} satisfies MeResult);
+});
+
+router.get('/auth/guest-login', (req, res) => {
+	const isLoggedIn = req.session.userSnowflake != null;
+	if (isLoggedIn) throw Error('You are already logged in');
+
+	const usernameArgument = req.query.username;
+	if (typeof usernameArgument !== 'string')
+		throw Error(`Query parameter "username" required`);
+
+	const username = validateUsername(usernameArgument) ?? short(Error(''));
+
+	const snowflake = newRandomSnowflake();
+
+	Database.upsertUser({
+		avatarPath: null,
+		snowflake,
+		username,
+		isAdmin: false,
+		isGuest: true,
+	});
+
+	req.session = { userSnowflake: snowflake };
+	req.isCookieUpdated = true;
+
+	res.json({
+		user: {
+			isAdmin: false,
+			snowflake,
+			username,
+			isGuest: true,
+		},
 	} satisfies MeResult);
 });
 
@@ -54,7 +90,7 @@ router.get('/avatar/:snowflake', async (req, res) => {
 			const [timestamp] = parseSnowflake(snowflake);
 			const rotation = timestamp % 360;
 
-			const file = await fs.readFile('dist/public/default-avatar.webp');
+			const file = await fs.readFile('dist/public/avatar/fish.webp');
 			const buffer = await new Sharp(file.buffer)
 				.modulate({
 					hue: rotation,

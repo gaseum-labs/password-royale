@@ -13,18 +13,16 @@ import {
 	InternalUser,
 } from './game-registry.js';
 import { notifyGame } from './game-socket.js';
-import { Database } from '../database/index.js';
 import { generateRuleScheme } from '../rule/rule-scheme.js';
 import { RequestError } from '../error.js';
 import { CodeMap } from '../code-map/index.js';
+import { chooseAvatarName } from './guest-avatar.js';
 
 export const INITIAL_TIME = 1 * 60 * 1000;
 export const TIME_PER_RULE = 5 * 1000;
 export const GAME_NUM_ROUNDS = 8;
 
 export const codeMap: CodeMap.CodeMap = CodeMap.create();
-
-export let numGames: number = Database.getGameCount();
 
 export const getGame = (code: string): InternalGame | undefined => {
 	return codeToGame.get(code);
@@ -218,8 +216,7 @@ export const createGame = (host: InternalUser): InternalGame => {
 		connections: new Set(),
 		roundTimeout: undefined,
 	};
-	++numGames;
-	Database.incrementGameCount();
+
 	games.push(game);
 	codeToGame.set(code, game);
 	const hostPlayer = joinGame(game, host);
@@ -263,6 +260,9 @@ export const joinGame = (
 			isAlive: true,
 			joinTimestamp: Date.now(),
 			kills: 0,
+			avatarName: user.isGuest
+				? chooseAvatarName(game.players)
+				: undefined,
 		};
 		game.players.push(player);
 	}
@@ -462,6 +462,8 @@ export const toAPIGame = (
 			username: player.user.username,
 			kills: player.kills,
 			isAdmin: player.user.isAdmin,
+			avatarName: player.avatarName,
+			isGuest: player.user.isGuest,
 		})),
 		roundEndTime: game.roundEndTime,
 		roundNumber: game.roundNumber,

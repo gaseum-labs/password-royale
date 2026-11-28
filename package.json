@@ -7,7 +7,9 @@
 		"test": "echo \"Error: no test specified\" && exit 1",
 		"gen-cookie": "dotenv -e .env -- pnpm tsx script/spoof.ts",
 		"build": "NODE_ENV=production tsc --project src/server/tsconfig.json && NODE_ENV=production vite build",
-		"start:dev": "tsx watch --exclude node_modules --inspect=0 src/server/server.ts"
+		"start:dev": "tsx watch --exclude node_modules --inspect=0 src/server/server.ts",
+		"storybook": "storybook dev -p 6006",
+		"build-storybook": "storybook build"
 	},
 	"keywords": [],
 	"author": "",
@@ -25,23 +27,25 @@
 	},
 	"type": "module",
 	"devDependencies": {
-		"use-immer": "^0.11.0",
-		"vite": "^8.2.1",
-		"zustand": "^5.0.14",
-		"typescript": "^7.0.2",
-		"immer": "^11.1.16",
-		"react": "^19.2.8",
-		"react-dom": "^19.2.8",
 		"@rolldown/plugin-babel": "^0.2.3",
-		"@vanilla-extract/vite-plugin": "^5.2.6",
-		"@vitejs/plugin-react": "^6.0.5",
-		"babel-plugin-react-compiler": "^1.0.0",
-		"vitest": "^5.1.2",
+		"@storybook/react-vite": "^10.6.9",
 		"@types/cookie-parser": "^1.4.10",
 		"@types/express": "^5.0.6",
 		"@types/react": "^19.2.18",
 		"@types/react-dom": "^19.2.4",
-		"@types/ws": "^8.18.1"
+		"@types/ws": "^8.18.1",
+		"@vanilla-extract/vite-plugin": "^5.2.6",
+		"@vitejs/plugin-react": "^6.0.5",
+		"babel-plugin-react-compiler": "^1.0.0",
+		"immer": "^11.1.16",
+		"react": "^19.2.8",
+		"react-dom": "^19.2.8",
+		"typescript": "^7.0.2",
+		"use-immer": "^0.11.0",
+		"vite": "^8.2.1",
+		"vitest": "^5.1.2",
+		"zustand": "^5.0.14",
+		"storybook": "^10.6.9"
 	},
 	"engines": {
 		"node": ">=26.13.0"

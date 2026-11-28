@@ -55,3 +55,7 @@ export const asciiStringWithNewlineSchema = () =>
 		}
 		return true;
 	});
+
+export const short = (error: Error): never => {
+	throw error;
+};

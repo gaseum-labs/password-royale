@@ -8,13 +8,14 @@ import {
 	joinMessage,
 } from '../../shared/api.js';
 import { sendSocketMessage } from '../client-socket.js';
-import { TopBar } from './top-bar.js';
+import { TopBar } from '../component/top-bar.js';
 import * as style from './menu-page.css.js';
 import * as generalStyle from '../util.css.js';
 import * as themeStyle from '../theme.css.js';
 import { clsx } from 'clsx';
 import { mainActions } from '../store.js';
 import { navigate } from '../nav.js';
+import { getAvatarPath } from '../component/avatar.js';
 
 type State = { gameCode: string; isActionLoading: boolean };
 
@@ -81,11 +82,49 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 		navigate(`/game/${code}`);
 	};
 
+	return (
+		<MenuPageDisplay
+			topBar={<TopBar avatarPath={getAvatarPath(user)} />}
+			gameCode={gameCode}
+			gameHeaders={gameHeaders}
+			isLoading={isLoading}
+			canCreateGame={!user.isGuest}
+			onChangeGameCode={onChangeGameCode}
+			onClickCreate={onCreateGame}
+			onClickJoin={() => onJoinGame(gameCode)}
+			onResumeGame={onResumeGame}
+		/>
+	);
+};
+
+export type MenuPageDisplayProps = {
+	topBar: React.ReactElement<typeof TopBar>;
+	isLoading: boolean;
+	gameCode: string;
+	gameHeaders: GameHeader[] | undefined;
+	canCreateGame: boolean;
+	onResumeGame: (code: string) => void;
+	onChangeGameCode: React.ChangeEventHandler<HTMLInputElement>;
+	onClickJoin: React.MouseEventHandler<HTMLButtonElement>;
+	onClickCreate: React.MouseEventHandler<HTMLButtonElement>;
+};
+
+export const MenuPageDisplay = ({
+	topBar,
+	isLoading,
+	gameCode,
+	gameHeaders,
+	canCreateGame,
+	onResumeGame,
+	onChangeGameCode,
+	onClickJoin,
+	onClickCreate,
+}: MenuPageDisplayProps) => {
 	const canSubmitGameCode = !isLoading && gameCode.length === 4;
 
 	return (
 		<div className={clsx(style.menuPage, themeStyle.darkTheme)}>
-			<TopBar user={user} />
+			{topBar}
 			<div className={style.menu}>
 				<div className={style.inputRow}>
 					<input
@@ -96,31 +135,37 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 						placeholder="Enter Game Code"
 					/>
 					<button
-						className={generalStyle.button}
+						className={clsx(
+							generalStyle.button,
+							generalStyle.suggestButton,
+						)}
 						disabled={!canSubmitGameCode}
-						onClick={() => onJoinGame(gameCode)}
+						onClick={onClickJoin}
 					>
 						Join Game
 					</button>
 				</div>
-				{isLoading ? (
-					<button disabled className={generalStyle.button}>
-						Loading...
-					</button>
-				) : (
+				{canCreateGame &&
+					(isLoading ? (
+						<button disabled className={generalStyle.button}>
+							Loading...
+						</button>
+					) : (
+						<button
+							onClick={onClickCreate}
+							className={generalStyle.button}
+						>
+							Create Game
+						</button>
+					))}
+				{canCreateGame && (
 					<button
-						onClick={onCreateGame}
 						className={generalStyle.button}
+						onClick={() => navigate('/editor')}
 					>
-						Create Game
+						My Rules
 					</button>
 				)}
-				<button
-					className={generalStyle.button}
-					onClick={() => navigate('/editor')}
-				>
-					My Rules
-				</button>
 				{gameHeaders?.map(gameHeader => (
 					<button
 						key={gameHeader.code}

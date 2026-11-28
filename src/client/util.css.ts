@@ -9,7 +9,9 @@ export const linkReset = style({
 export const page = style({
 	width: '100dvw',
 	height: '100dvh',
-	position: 'relative',
+	position: 'absolute',
+	left: 0,
+	top: 0,
 
 	background: themeContract.colors.background,
 	color: themeContract.colors.text,

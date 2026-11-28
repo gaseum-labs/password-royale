@@ -1,7 +1,6 @@
 import * as React from 'react';
 import {
 	APIGame,
-	UNKNOWN_AVATAR_PATH,
 	APIUser,
 	kickMessage,
 	banMessage,
@@ -11,11 +10,11 @@ import {
 	joinMessage,
 } from '../../shared/api.js';
 import { Updater, useImmer } from 'use-immer';
-import { TopBar } from './top-bar.js';
+import { TopBar } from '../component/top-bar.js';
 import skull from '../assets/skull.svg?raw';
 import boot from '../assets/boot.svg?raw';
 import hammer from '../assets/hammer.svg?raw';
-import { Icon } from '../icon.js';
+import { Icon } from '../component/icon.js';
 import * as style from './game-page.css.js';
 import { clsx } from 'clsx';
 import * as themeStyle from '../theme.css.js';
@@ -33,7 +32,7 @@ import validSubmissionSrc from '../assets/valid-submission.wav?url';
 import invalidSubmissionSrc from '../assets/invalid-submission.wav?url';
 import { createGameSound } from '../audio.js';
 import { Link, navigate } from '../nav.js';
-import { getAvatarPath } from '../../shared/asset-path.js';
+import { AvatarDisplay, getAvatarPath } from '../component/avatar.js';
 
 export const cleanPassword = (input: string): string => {
 	return input.replace(/[^ -~]/g, '');
@@ -252,13 +251,17 @@ const FoundGame = ({
 	}, [roundEndTime]);
 	const timeString = timeLeft == null ? undefined : getTimeString(timeLeft);
 
-	const isPlayer =
-		game?.players.some(player => player.snowflake === user.snowflake) ??
-		false;
+	const selfPlayer = game?.players.find(
+		player => player.snowflake === user.snowflake,
+	);
+	const isPlayer = selfPlayer != null;
 
 	return (
 		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
-			<TopBar user={user} gameCode={game?.code} />
+			<TopBar
+				avatarPath={getAvatarPath(selfPlayer ?? user)}
+				gameCode={game?.code}
+			/>
 			<div className={style.contentGrid}>
 				<div className={style.gameBar}>
 					<span>
@@ -349,15 +352,10 @@ const FoundGame = ({
 											rowKickBan && style.userRowadmin,
 										)}
 									>
-										<img
-											className={style.avatar}
-											src={
-												submissionPlayer == null
-													? UNKNOWN_AVATAR_PATH
-													: getAvatarPath(
-															submissionPlayer.snowflake,
-														)
-											}
+										<AvatarDisplay
+											path={getAvatarPath(
+												submissionPlayer,
+											)}
 										/>
 										<span className={style.username}>
 											{submissionPlayer?.username}
@@ -463,7 +461,7 @@ const FoundGame = ({
 const NonExistGame = ({ user }: { user: APIUser }) => {
 	return (
 		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
-			<TopBar user={user} gameCode={undefined} />
+			<TopBar avatarPath={getAvatarPath(user)} gameCode={undefined} />
 			<div className={style.nonExistGrid}>
 				<span>The game you are looking for does not exist</span>
 				<Link to="/" className={style.linkText}>

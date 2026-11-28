@@ -2,7 +2,7 @@ import * as z from 'zod';
 import { asciiStringSchema, asciiStringWithNewlineSchema } from './util.js';
 import { normalizeOptionsCode } from './options.js';
 
-export const UNKNOWN_AVATAR_PATH = '/unkown-avatar.webp';
+export const UNKNOWN_AVATAR_PATH = '/avatar/unknown.webp';
 export const MAX_PASSWORD_LENGTH = 255;
 
 export type MeResult = { user?: APIUser | undefined };
@@ -11,6 +11,7 @@ export const apiUserSchema = z.object({
 	snowflake: z.string(),
 	username: z.string(),
 	isAdmin: z.boolean(),
+	isGuest: z.boolean(),
 });
 
 export type APIUser = z.infer<typeof apiUserSchema>;
@@ -18,6 +19,7 @@ export type APIUser = z.infer<typeof apiUserSchema>;
 export type APIPlayer = APIUser & {
 	isAlive: boolean;
 	kills: number;
+	avatarName: AvatarName | undefined;
 };
 
 export const phaseSchema = z.union([
@@ -262,3 +264,23 @@ export type CustomIncludesRuleUpload = z.infer<
 >;
 
 export const BINARY_PAYLOAD_LIMIT = 56000000;
+
+export const validateUsername = (input: string): string | undefined => {
+	const lower = input.toLowerCase();
+	if (/[^a-z0-9_.]|\.\./.test(lower)) return undefined;
+	if (lower.length < 2 || lower.length > 32) return undefined;
+	return lower;
+};
+
+export const AVATAR_NAMES = [
+	'fish',
+	'cat',
+	'bird',
+	'snake',
+	'turtle',
+	'spider',
+	'starfish',
+	'crab',
+] as const;
+
+export type AvatarName = (typeof AVATAR_NAMES)[number];

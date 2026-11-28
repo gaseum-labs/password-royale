@@ -21,7 +21,6 @@ import {
 import { COOKIE_NAME } from '../variables.js';
 import { WebSocket } from 'ws';
 import {
-	codeToGame,
 	Connection,
 	games,
 	InternalGame,
@@ -60,8 +59,9 @@ export const getUser = (snowflake: string): InternalUser => {
 			databaseUser = {
 				avatarPath: null,
 				snowflake,
-				username: `Rando${crypto.randomInt(1, 50)}`,
+				username: `guest_${crypto.randomInt(0, 10000)}`,
 				isAdmin: false,
+				isGuest: true,
 			};
 			Database.upsertUser(databaseUser);
 		}

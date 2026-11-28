@@ -1,4 +1,4 @@
-import { APIGame, Submission } from '../../shared/api.js';
+import { APIGame, AvatarName, Submission } from '../../shared/api.js';
 import { InternalRule, RuleScheme } from '../rule/rule-registry.js';
 import { WebSocket } from 'ws';
 
@@ -13,11 +13,13 @@ export type InternalUser = {
 	username: string;
 	avatarPath: string | null;
 	isAdmin: boolean;
+	isGuest: boolean;
 	connections: Connection[];
 };
 
 export type InternalPlayer = {
 	user: InternalUser;
+	avatarName: AvatarName | undefined;
 	game: InternalGame;
 	joinTimestamp: number;
 	isAlive: boolean;

@@ -5,3 +5,5 @@
 /db
 /script
 /dev.env
+*storybook.log
+storybook-static

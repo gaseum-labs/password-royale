@@ -10,6 +10,8 @@ import {
 } from '../variables.js';
 import { newRandomSnowflake } from '../snowflake.js';
 import { getUserInfo } from './auth-util.js';
+import { APIUser, validateUsername } from '../../shared/api.js';
+import { short } from '../../shared/util.js';
 
 const router = Router();
 
@@ -80,6 +82,7 @@ router.get('/login-callback', async (req, res) => {
 		snowflake: userResult.id,
 		username: userResult.username,
 		isAdmin: false,
+		isGuest: false,
 	});
 
 	req.session.userSnowflake = userResult.id;

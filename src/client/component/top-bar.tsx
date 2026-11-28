@@ -1,19 +1,19 @@
 import * as React from 'react';
-import { APIUser, leaveMessage } from '../../shared/api.js';
+import { leaveMessage } from '../../shared/api.js';
 import * as style from './top-bar.css.js';
 import { sendSocketMessage } from '../client-socket.js';
 import { mainActions, useMainStore } from '../store.js';
 import { clsx } from 'clsx';
-import { getAvatarPath } from '../../shared/asset-path.js';
 import { navigate } from '../nav.js';
+import { AvatarDisplay } from './avatar.js';
 
 export type TopBarProps = {
-	user: APIUser;
+	avatarPath?: string | undefined;
 	gameCode?: string | undefined;
 	className?: string;
 };
 
-export const TopBar = ({ user, gameCode, className }: TopBarProps) => {
+export const TopBar = ({ avatarPath, gameCode, className }: TopBarProps) => {
 	const errorMessage = useMainStore(state => state.errorMessage);
 
 	const onLeave = () => {
@@ -55,13 +55,14 @@ export const TopBar = ({ user, gameCode, className }: TopBarProps) => {
 						Leave
 					</span>
 				)}
-				<a href="/auth/logout" className={style.textButton}>
-					Log out
-				</a>
-				<img
-					src={getAvatarPath(user.snowflake)}
-					className={style.avatar}
-				/>
+				{avatarPath != null && (
+					<>
+						<a href="/auth/logout" className={style.textButton}>
+							Sign out
+						</a>
+						<AvatarDisplay path={avatarPath} />
+					</>
+				)}
 			</div>
 			{errorMessage != null && (
 				<div className={style.errorBanner}>

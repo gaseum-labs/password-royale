@@ -170,12 +170,6 @@ export const userRowadmin = style({
 		'max-content max-content minmax(0, 1fr) max-content max-content',
 });
 
-export const avatar = style({
-	width: '2rem',
-	height: '2rem',
-	borderRadius: '50%',
-});
-
 export const username = style({
 	fontSize: '1.0rem',
 });

@@ -5,6 +5,23 @@ import {
 	CustomIncludesRule,
 	CustomIncludesRuleUpload,
 } from '../../shared/api.js';
+import { upgradeDatabase } from './database-version.js';
+
+type UserRecord = {
+	snowflake: string;
+	username: string;
+	avatarPath: string | null;
+	isAdmin: number;
+	isGuest: number;
+};
+
+export type DataUser = {
+	snowflake: string;
+	username: string;
+	avatarPath: string | null;
+	isAdmin: boolean;
+	isGuest: boolean;
+};
 
 await fs.mkdir('db/avatars', { recursive: true });
 await fs.mkdir('db/uploads', { recursive: true });
@@ -13,78 +30,29 @@ export const database = new DatabaseSync('db/password-royale.db');
 
 export const tagStore = database.createTagStore();
 
-export type DatabaseUser = {
-	snowflake: string;
-	username: string;
-	avatarPath: string | null;
-	isAdmin: boolean;
-};
+upgradeDatabase(database);
 
-database.exec(/*sql*/ `CREATE TABLE IF NOT EXISTS user (
-	id			INTEGER PRIMARY KEY,
-	snowflake	TEXT,
-	username	TEXT,
-	avatarPath	TEXT,
-	isAdmin		BOOL
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS ux_user_snowflake ON user (snowflake ASC);
-
-CREATE TABLE IF NOT EXISTS gameCount (
-	id		INTEGER PRIMARY KEY,
-	count	INT
-);
-
-INSERT INTO gameCount (id, count)
-VALUES (0, 0)
-ON CONFLICT (id) DO NOTHING;
-
-CREATE TABLE IF NOT EXISTS custom_includes_rule (
-	id				INTEGER PRIMARY KEY,
-	userId			INT,
-	snowflake		TEXT,
-	categoryName	TEXT,
-	picture0Path	TEXT,
-	picture1Path	TEXT,
-	description		TEXT,
-	optionsCode		TEXT,
-	isEnabled		BOOL,
-	isApproved		BOOL,
-	FOREIGN KEY (userId) REFERENCES user(id)
-);
-
-CREATE UNIQUE INDEX IF NOT EXISTS ux_custom_includes_rule_snowflake ON custom_includes_rule (snowflake ASC);
-`);
-
-export const getGameCount = (): number => {
-	const result = tagStore.get /*sql*/ `SELECT count FROM gameCount`;
-	if (result == null) return 0;
-	return result.count as number;
-};
-
-export const incrementGameCount = () => {
-	tagStore.run /*sql*/ `UPDATE gameCount SET count = count + 1`;
-};
-
-export const upsertUser = (user: DatabaseUser) => {
-	tagStore.run /*sql*/ `INSERT INTO user (snowflake, username, avatarPath, isAdmin)
-	VALUES (${user.snowflake}, ${user.username}, ${user.avatarPath ?? null}, ${user.isAdmin ? 1 : 0})
+export const upsertUser = (user: DataUser) => {
+	tagStore.run /*sql*/ `INSERT INTO user (snowflake, username, avatarPath, isAdmin, isGuest)
+	VALUES (${user.snowflake}, ${user.username}, ${user.avatarPath ?? null}, ${user.isAdmin ? 1 : 0}, ${user.isGuest ? 1 : 0})
 	ON CONFLICT (snowflake) DO
 	UPDATE SET username = excluded.username, avatarPath = excluded.avatarPath`;
 };
 
-export const getUser = (snowflake: string): DatabaseUser | undefined => {
-	const result = tagStore.get /*sql*/ `SELECT snowflake, username, avatarPath, isAdmin
+export const getUser = (snowflake: string): DataUser | undefined => {
+	const result =
+		tagStore.get /*sql*/ `SELECT snowflake, username, avatarPath, isAdmin, isGuest
 	FROM user u
-	WHERE u.snowflake = ${snowflake}`;
+	WHERE u.snowflake = ${snowflake}` as UserRecord | undefined;
 
 	if (result == null) return undefined;
 
 	return {
-		snowflake: result.snowflake as string,
-		username: result.username as string,
-		avatarPath: result.avatarPath as string | null,
-		isAdmin: (result.isAdmin as number) === 1,
+		snowflake: result.snowflake,
+		username: result.username,
+		avatarPath: result.avatarPath,
+		isAdmin: result.isAdmin === 1,
+		isGuest: result.isGuest === 1,
 	};
 };
 
@@ -94,7 +62,8 @@ export const getCustomIncludesRuleOwner = (
 	const result = tagStore.get /*sql*/ `SELECT
 		u.snowflake,
 		u.username,
-		u.isAdmin
+		u.isAdmin,
+		u.isGuest
 	FROM user u
 	JOIN custom_includes_rule r ON r.userId = u.id AND r.snowflake = ${snowflake}`;
 
@@ -103,6 +72,7 @@ export const getCustomIncludesRuleOwner = (
 		snowflake: result.snowflake as string,
 		username: result.username as string,
 		isAdmin: result.isAdmin === 1,
+		isGuest: result.isGuest === 1,
 	};
 };
 
@@ -114,6 +84,7 @@ const dbRowToIncludesRule = (
 			snowflake: row.userSnowflake as string,
 			username: row.username as string,
 			isAdmin: row.userIsAdmin === 1,
+			isGuest: row.userIsGuest === 1,
 		},
 		categoryName: row.categoryName as string,
 		picture0Path: row.picture0Path as string | null,
@@ -134,6 +105,7 @@ export const getCustomIncludesRules = (
 		u.snowflake		userSnowflake,
 		u.username		username,
 		u.isAdmin		userIsAdmin,
+		u.isGuest		userisGuest,
 		r.snowflake		snowflake,
 		r.categoryName	categoryName,
 		r.picture0Path	picture0Path,
@@ -154,6 +126,7 @@ export const getReadyIncludesRules = (): CustomIncludesRule[] => {
 		u.snowflake		userSnowflake,
 		u.username		username,
 		u.isAdmin		userIsAdmin,
+		u.isGuest		userisGuest,
 		r.snowflake		snowflake,
 		r.categoryName	categoryName,
 		r.picture0Path	picture0Path,
@@ -185,7 +158,7 @@ export const upsertCustomIncludesRule = (
 		description = excluded.description,
 		optionsCode = excluded.optionsCode,
 		isEnabled = excluded.isEnabled,
-		isApproved = excluded.isApproved	
+		isApproved = excluded.isApproved
 	`;
 
 	return isAdmin;

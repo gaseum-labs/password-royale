@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, describe } from 'vitest';
 import { CodeMap } from '../src/server/code-map/index.js';
 
 const makeFullSet = () => new Set(Array.from(new Array(32), (_, i) => i));
@@ -7,7 +7,7 @@ const makeFullMap = <T>(makeLeaf: () => T): Map<number, T> => {
 	return new Map(Array.from(new Array(32), (_, i) => [i, makeLeaf()]));
 };
 
-test.describe('code map', () => {
+describe('code map', () => {
 	test('random inserts uniformly distributed', () => {
 		const codeMap = CodeMap.create();
 
