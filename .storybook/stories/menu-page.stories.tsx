@@ -18,8 +18,21 @@ export const FullUserFresh: Story = {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: '',
 		gameHeaders: [],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: true,
+	},
+	render: args => {
+		const [gameCode, setGameCode] = React.useState('');
+
+		return (
+			<MenuPageDisplay
+				{...args}
+				gameCode={gameCode}
+				onChangeGameCode={event =>
+					setGameCode(event.currentTarget.value)
+				}
+			/>
+		);
 	},
 };
 
@@ -28,7 +41,7 @@ export const FullUserPartialGameCode: Story = {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: 'L3',
 		gameHeaders: [],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: true,
 	},
 };
@@ -38,7 +51,27 @@ export const FullUserGameCode: Story = {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: 'HB62',
 		gameHeaders: [],
-		isLoading: false,
+		ongoingAction: undefined,
+		canCreateGame: true,
+	},
+};
+
+export const FullUserJoining: Story = {
+	args: {
+		topBar: <TopBar avatarPath={fish} />,
+		gameCode: 'HB62',
+		gameHeaders: [],
+		ongoingAction: 'joining',
+		canCreateGame: true,
+	},
+};
+
+export const FullUserCreating: Story = {
+	args: {
+		topBar: <TopBar avatarPath={fish} />,
+		gameCode: 'HB62',
+		gameHeaders: [],
+		ongoingAction: 'creating',
 		canCreateGame: true,
 	},
 };
@@ -47,8 +80,8 @@ export const FullUserLoading: Story = {
 	args: {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: 'HB62',
-		gameHeaders: [],
-		isLoading: true,
+		gameHeaders: undefined,
+		ongoingAction: undefined,
 		canCreateGame: true,
 	},
 };
@@ -67,7 +100,7 @@ export const FullUserResume1: Story = {
 				timestamp: Date.now(),
 			},
 		],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: true,
 	},
 };
@@ -102,7 +135,7 @@ export const FullUserResume3: Story = {
 				timestamp: Date.now() - 90000,
 			},
 		],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: true,
 	},
 };
@@ -112,7 +145,7 @@ export const GuestUserFresh: Story = {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: '',
 		gameHeaders: [],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: false,
 	},
 };
@@ -122,17 +155,17 @@ export const GuestUserGameCode: Story = {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: 'K2C6',
 		gameHeaders: [],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: false,
 	},
 };
 
-export const GuestUserLoading: Story = {
+export const GuestUserJoining: Story = {
 	args: {
 		topBar: <TopBar avatarPath={fish} />,
 		gameCode: '',
 		gameHeaders: [],
-		isLoading: true,
+		ongoingAction: 'joining',
 		canCreateGame: false,
 	},
 };
@@ -151,7 +184,7 @@ export const GuestUserResume1: Story = {
 				timestamp: Date.now(),
 			},
 		],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: false,
 	},
 };
@@ -186,7 +219,7 @@ export const GuestUserResume3: Story = {
 				timestamp: Date.now() - 90000,
 			},
 		],
-		isLoading: false,
+		ongoingAction: undefined,
 		canCreateGame: false,
 	},
 };

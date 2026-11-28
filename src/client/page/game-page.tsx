@@ -8,6 +8,7 @@ import {
 	newGameMessage,
 	advanceMessage,
 	joinMessage,
+	APIPlayer,
 } from '../../shared/api.js';
 import { Updater, useImmer } from 'use-immer';
 import { TopBar } from '../component/top-bar.js';
@@ -82,28 +83,60 @@ export const GamePage = ({ user, code }: { user: APIUser; code: string }) => {
 			});
 	}, []);
 
-	return state.game === GAME_NOT_FOUND ? (
-		<NonExistGame user={user} />
-	) : (
-		<FoundGame
-			game={state.game}
-			password={state.password}
-			setState={setState}
-			user={user}
-		/>
+	if (state.game === GAME_NOT_FOUND) {
+		return (
+			<GamePageDisplay>
+				<NonExistGame>
+					<TopBar
+						avatarPath={getAvatarPath(user)}
+						gameCode={undefined}
+					/>
+				</NonExistGame>
+			</GamePageDisplay>
+		);
+	}
+
+	const selfPlayer = getSelfPlayer(state.game, user);
+
+	return (
+		<GamePageDisplay>
+			<FoundGame
+				game={state.game}
+				password={state.password}
+				setState={setState}
+				user={user}
+			>
+				<TopBar
+					avatarPath={getAvatarPath(selfPlayer ?? user)}
+					gameCode={state.game?.code}
+				/>
+			</FoundGame>
+		</GamePageDisplay>
 	);
 };
 
-const FoundGame = ({
+export type GamePageDisplayProps = { children: React.JSX.Element };
+
+export const GamePageDisplay = ({ children }: GamePageDisplayProps) => {
+	return (
+		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
+			{children}
+		</div>
+	);
+};
+
+export const FoundGame = ({
 	game,
 	user,
 	password,
 	setState,
+	children,
 }: {
 	user: APIUser;
 	game: APIGame | undefined;
 	password: string;
 	setState: Updater<GameState>;
+	children: React.ReactNode;
 }) => {
 	React.useEffect(() => {
 		const listener = (game: APIGame | null) => {
@@ -251,17 +284,11 @@ const FoundGame = ({
 	}, [roundEndTime]);
 	const timeString = timeLeft == null ? undefined : getTimeString(timeLeft);
 
-	const selfPlayer = game?.players.find(
-		player => player.snowflake === user.snowflake,
-	);
-	const isPlayer = selfPlayer != null;
+	const isPlayer = getSelfPlayer(game, user) != null;
 
 	return (
-		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
-			<TopBar
-				avatarPath={getAvatarPath(selfPlayer ?? user)}
-				gameCode={game?.code}
-			/>
+		<div className={style.layout}>
+			{children}
 			<div className={style.contentGrid}>
 				<div className={style.gameBar}>
 					<span>
@@ -312,11 +339,11 @@ const FoundGame = ({
 										className={style.ruleImage}
 									/>
 								)}
-								{
+								{rule.kills > 0 && (
 									<span className={style.kills}>
 										<Icon icon={skull} /> {rule.kills}
 									</span>
-								}
+								)}
 							</div>
 						))}
 					</div>
@@ -360,10 +387,12 @@ const FoundGame = ({
 										<span className={style.username}>
 											{submissionPlayer?.username}
 										</span>
-										<span className={style.kills}>
-											<Icon icon={skull} />{' '}
-											{submissionPlayer?.kills ?? 0}
-										</span>
+										{(submissionPlayer?.kills ?? 0) > 0 && (
+											<span className={style.kills}>
+												<Icon icon={skull} />{' '}
+												{submissionPlayer?.kills ?? 0}
+											</span>
+										)}
 
 										{rowKickBan && (
 											<span
@@ -458,10 +487,14 @@ const FoundGame = ({
 	);
 };
 
-const NonExistGame = ({ user }: { user: APIUser }) => {
+export const NonExistGame = ({
+	children,
+}: {
+	children: React.ReactElement;
+}) => {
 	return (
-		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
-			<TopBar avatarPath={getAvatarPath(user)} gameCode={undefined} />
+		<div className={style.layout}>
+			{children}
 			<div className={style.nonExistGrid}>
 				<span>The game you are looking for does not exist</span>
 				<Link to="/" className={style.linkText}>
@@ -538,4 +571,11 @@ const findUserPassword = (game: APIGame, userSnowflake: string): string => {
 		}
 	}
 	return '';
+};
+
+const getSelfPlayer = (
+	game: APIGame | undefined,
+	user: APIUser,
+): APIPlayer | undefined => {
+	return game?.players.find(player => player.snowflake === user.snowflake);
 };

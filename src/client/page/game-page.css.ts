@@ -6,10 +6,16 @@ export const gamePage = style([
 	page,
 	{
 		display: 'grid',
-		gridTemplateRows: 'max-content minmax(0,1fr) max-content',
 		gridTemplateColumns: '100%',
+		gridAutoRows: '100%',
 	},
 ]);
+
+export const layout = style({
+	display: 'grid',
+	gridTemplateRows: 'max-content minmax(0,1fr) max-content',
+	gridTemplateColumns: '100%',
+});
 
 export const contentGrid = style({
 	display: 'grid',

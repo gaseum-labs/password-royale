@@ -25,4 +25,9 @@ declare global {
 		declare const content: string;
 		export default content;
 	}
+
+	declare module '*.png?url' {
+		declare const content: string;
+		export default content;
+	}
 }

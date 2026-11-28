@@ -10,23 +10,26 @@ import {
 import { sendSocketMessage } from '../client-socket.js';
 import { TopBar } from '../component/top-bar.js';
 import * as style from './menu-page.css.js';
-import * as generalStyle from '../util.css.js';
 import * as themeStyle from '../theme.css.js';
 import { clsx } from 'clsx';
 import { mainActions } from '../store.js';
 import { navigate } from '../nav.js';
 import { getAvatarPath } from '../component/avatar.js';
+import loader from '../assets/loader.svg?raw';
+import { Icon } from '../component/icon.js';
 
-type State = { gameCode: string; isActionLoading: boolean };
+export type OngoingAction = 'joining' | 'creating';
+
+type State = { gameCode: string; ongoingAction: OngoingAction | undefined };
 
 export const MenuPage = ({ user }: { user: APIUser }) => {
 	const [gameHeaders, setGameHeaders] = useImmer<GameHeader[] | undefined>(
 		undefined,
 	);
 
-	const [{ gameCode, isActionLoading }, setState] = useImmer<State>({
+	const [{ gameCode, ongoingAction }, setState] = useImmer<State>({
 		gameCode: '',
-		isActionLoading: false,
+		ongoingAction: undefined,
 	});
 
 	React.useEffect(() => {
@@ -34,8 +37,6 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 			.then(games => setGameHeaders(games))
 			.catch(mainActions.receiveError);
 	}, []);
-
-	const isLoading = isActionLoading || gameHeaders == null;
 
 	const onChangeGameCode = (event: React.ChangeEvent<HTMLInputElement>) => {
 		let { value } = event.currentTarget;
@@ -46,7 +47,7 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 
 	const onCreateGame = () => {
 		setState(state => {
-			state.isActionLoading = true;
+			state.ongoingAction = 'creating';
 		});
 		sendSocketMessage(establishMessage)
 			.then(game => {
@@ -56,14 +57,14 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 			.catch(mainActions.receiveError)
 			.finally(() =>
 				setState(state => {
-					state.isActionLoading = false;
+					state.ongoingAction = undefined;
 				}),
 			);
 	};
 
 	const onJoinGame = (gameCode: string) => {
 		setState(state => {
-			state.isActionLoading = true;
+			state.ongoingAction = 'joining';
 		});
 		sendSocketMessage(joinMessage, { gameCode })
 			.then(game => {
@@ -73,7 +74,7 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 			.catch(mainActions.receiveError)
 			.finally(() =>
 				setState(state => {
-					state.isActionLoading = false;
+					state.ongoingAction = undefined;
 				}),
 			);
 	};
@@ -87,7 +88,7 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 			topBar={<TopBar avatarPath={getAvatarPath(user)} />}
 			gameCode={gameCode}
 			gameHeaders={gameHeaders}
-			isLoading={isLoading}
+			ongoingAction={ongoingAction}
 			canCreateGame={!user.isGuest}
 			onChangeGameCode={onChangeGameCode}
 			onClickCreate={onCreateGame}
@@ -99,7 +100,7 @@ export const MenuPage = ({ user }: { user: APIUser }) => {
 
 export type MenuPageDisplayProps = {
 	topBar: React.ReactElement<typeof TopBar>;
-	isLoading: boolean;
+	ongoingAction: OngoingAction | undefined;
 	gameCode: string;
 	gameHeaders: GameHeader[] | undefined;
 	canCreateGame: boolean;
@@ -111,7 +112,7 @@ export type MenuPageDisplayProps = {
 
 export const MenuPageDisplay = ({
 	topBar,
-	isLoading,
+	ongoingAction,
 	gameCode,
 	gameHeaders,
 	canCreateGame,
@@ -120,71 +121,89 @@ export const MenuPageDisplay = ({
 	onClickJoin,
 	onClickCreate,
 }: MenuPageDisplayProps) => {
-	const canSubmitGameCode = !isLoading && gameCode.length === 4;
+	const canSubmitGameCode = ongoingAction == null && gameCode.length === 4;
 
 	return (
 		<div className={clsx(style.menuPage, themeStyle.darkTheme)}>
 			{topBar}
 			<div className={style.menu}>
-				<div className={style.inputRow}>
+				<span className={style.labelItem}>Enter game code</span>
+				<div className={style.inputTextHolder}>
 					<input
-						disabled={isLoading}
-						className={generalStyle.input}
+						disabled={ongoingAction != null}
+						className={style.gameCodeInput}
 						value={gameCode}
 						onChange={onChangeGameCode}
-						placeholder="Enter Game Code"
 					/>
-					<button
-						className={clsx(
-							generalStyle.button,
-							generalStyle.suggestButton,
-						)}
-						disabled={!canSubmitGameCode}
-						onClick={onClickJoin}
-					>
-						Join Game
-					</button>
+					<div className={style.fakeTextBox}>
+						<span>
+							{gameCode}
+							<span className={style.placeholder}>
+								{'NNNN'.slice(0, 4 - gameCode.length)}
+							</span>
+						</span>
+					</div>
 				</div>
-				{canCreateGame &&
-					(isLoading ? (
-						<button disabled className={generalStyle.button}>
-							Loading...
-						</button>
-					) : (
-						<button
-							onClick={onClickCreate}
-							className={generalStyle.button}
-						>
-							Create Game
-						</button>
-					))}
+				<button
+					className={style.suggestButtonItem}
+					disabled={!canSubmitGameCode}
+					onClick={onClickJoin}
+				>
+					<span>
+						Join game{' '}
+						{ongoingAction === 'joining' && <Icon icon={loader} />}
+					</span>
+				</button>
 				{canCreateGame && (
 					<button
-						className={generalStyle.button}
+						disabled={ongoingAction != null}
+						onClick={onClickCreate}
+						className={style.buttonItem}
+					>
+						<span>
+							Create game{' '}
+							{ongoingAction === 'creating' && (
+								<Icon icon={loader} />
+							)}
+						</span>
+					</button>
+				)}
+				{canCreateGame && (
+					<button
+						className={style.buttonItem}
 						onClick={() => navigate('/editor')}
 					>
-						My Rules
+						My rules
 					</button>
+				)}
+				{gameHeaders == null && (
+					<Icon icon={loader} className={style.resumeLoader} />
+				)}
+				{(gameHeaders?.length ?? 0) >= 1 && (
+					<span className={style.labelItem}>Resume active game</span>
 				)}
 				{gameHeaders?.map(gameHeader => (
 					<button
 						key={gameHeader.code}
 						onClick={() => onResumeGame(gameHeader.code)}
-						className={clsx(
-							generalStyle.button,
-							generalStyle.suggestButton,
-							style.resumeButton,
-						)}
+						className={style.resumeButton}
 					>
-						<span className={style.a}>
-							Resume Game {gameHeader.code}
+						<span className={style.a}>{gameHeader.code}</span>
+						<span>
+							Round{' '}
+							<b className={style.resumeNumber}>
+								{gameHeader.roundNumber}
+							</b>{' '}
+							/{' '}
+							<b className={style.resumeNumber}>
+								{gameHeader.numRounds}
+							</b>
 						</span>
 						<span>
-							Round {gameHeader.roundNumber} /{' '}
-							{gameHeader.numRounds} {gameHeader.phase}
-						</span>
-						<span>
-							{gameHeader.numPlayers} Player
+							<b className={style.resumeNumber}>
+								{gameHeader.numPlayers}
+							</b>{' '}
+							Player
 							{gameHeader.numPlayers === 1 ? '' : 's'}
 						</span>
 					</button>
