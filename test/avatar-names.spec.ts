@@ -58,7 +58,11 @@ describe('avatar names', () => {
 	test('avatar names randomly distributed', () => {
 		const sequences: string[][] = [];
 
-		for (let i = 0; i < 128; ++i) {
+		for (
+			let i = 0;
+			i < AVATAR_NAMES.length * AVATAR_NAMES.length * 2;
+			++i
+		) {
 			const players: Avatarable[] = [];
 
 			for (let i = 0; i < AVATAR_NAMES.length; ++i) {

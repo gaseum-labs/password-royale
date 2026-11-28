@@ -1,20 +1,13 @@
 import * as crypto from 'node:crypto';
-import { AvatarName } from '../../shared/api.js';
+import { AVATAR_NAMES, AvatarName } from '../../shared/api.js';
 
 export type Avatarable = { avatarName: AvatarName | undefined };
 
 const collectAvatarNames = (
 	players: Avatarable[],
 ): { [Name in AvatarName]: number } => {
-	const map: { [Name in AvatarName]: number } = {
-		fish: 0,
-		cat: 0,
-		bird: 0,
-		snake: 0,
-		turtle: 0,
-		spider: 0,
-		starfish: 0,
-		crab: 0,
+	const map = Object.fromEntries(AVATAR_NAMES.map(name => [name, 0])) as {
+		[Name in AvatarName]: number;
 	};
 
 	for (const player of players) {
