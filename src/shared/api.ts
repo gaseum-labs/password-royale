@@ -281,6 +281,7 @@ export const AVATAR_NAMES = [
 	'spider',
 	'starfish',
 	'crab',
+	'narwhal',
 ] as const;
 
 export type AvatarName = (typeof AVATAR_NAMES)[number];
