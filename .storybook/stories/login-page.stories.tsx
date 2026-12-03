@@ -8,7 +8,7 @@ import {
 	LoginLoading,
 	LoginPageDisplay,
 } from '../../src/client/page/login-page.js';
-import { DEMO_USER } from '../story-common.js';
+import { newRandomSnowflake } from '../../src/server/snowflake.js';
 
 const meta: Meta<typeof LoginPageDisplay> = {
 	component: LoginPageDisplay,
@@ -83,6 +83,15 @@ export const GuestLoading: Story = {
 
 export const LoggedIn: Story = {
 	args: {
-		children: <LoggedInForm user={DEMO_USER} />,
+		children: (
+			<LoggedInForm
+				user={{
+					isAdmin: false,
+					isGuest: false,
+					snowflake: newRandomSnowflake(),
+					username: 'balduvian',
+				}}
+			/>
+		),
 	},
 };

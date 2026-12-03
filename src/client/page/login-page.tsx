@@ -98,14 +98,7 @@ export const LoggedInForm = ({ user }: { user: APIUser }) => {
 			</span>
 
 			<Link to="/" className={style.wide}>
-				<button
-					className={clsx(
-						generalStyle.button,
-						generalStyle.suggestButton,
-					)}
-				>
-					Continue
-				</button>
+				<button className={generalStyle.suggestButton}>Continue</button>
 			</Link>
 			<a
 				href="/auth/logout"
@@ -134,12 +127,7 @@ export const LoginForm = ({
 	return (
 		<div className={style.verticalForm}>
 			<a href="/auth/login" className={style.text}>
-				<button
-					className={clsx(
-						generalStyle.button,
-						generalStyle.suggestButton,
-					)}
-				>
+				<button className={generalStyle.suggestButton}>
 					<span>
 						Continue with Discord <Icon icon={discordLogo} />
 					</span>
@@ -212,10 +200,7 @@ export const GuestForm = ({
 			<button
 				disabled={!canSubmit}
 				onClick={onSubmit}
-				className={clsx(
-					generalStyle.button,
-					generalStyle.suggestButton,
-				)}
+				className={generalStyle.suggestButton}
 			>
 				Go
 			</button>

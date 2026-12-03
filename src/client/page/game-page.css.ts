@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css';
-import { input, page } from '../util.css.js';
+import { button, input, page, suggestButton } from '../util.css.js';
 import { themeContract } from '../theme.css.js';
 
 export const gamePage = style([
@@ -123,14 +123,6 @@ export const kills = style({
 	opacity: 0.75,
 });
 
-export const iconButton = style({
-	opacity: 0.75,
-	':hover': {
-		opacity: 1,
-	},
-	cursor: 'pointer',
-});
-
 export const resultsList = style({
 	width: '100%',
 	display: 'grid',
@@ -163,17 +155,26 @@ export const goodSubmission = style({
 });
 
 export const userRow = style({
-	display: 'grid',
-	gridTemplateColumns: 'max-content max-content max-content',
-	gridTemplateRows: 'max-content',
+	display: 'flex',
+	flexDirection: 'row',
 	gap: '0.5rem',
 	alignItems: 'center',
-	justifyContent: 'start',
+	justifyContent: 'space-between',
 });
 
-export const userRowadmin = style({
-	gridTemplateColumns:
-		'max-content max-content minmax(0, 1fr) max-content max-content',
+export const userRowGroup = style({
+	display: 'flex',
+	flexDirection: 'row',
+	gap: '0.5rem',
+});
+
+export const hostIconButton = style({
+	opacity: 0.75,
+	':hover': {
+		opacity: 1,
+	},
+	cursor: 'pointer',
+	justifySelf: 'end',
 });
 
 export const username = style({
@@ -188,8 +189,6 @@ export const password = style({
 
 export const passwordSpace = style({
 	opacity: 0.5,
-	display: 'inline-block',
-	width: '1ch',
 });
 
 export const length = style({
@@ -200,7 +199,7 @@ export const length = style({
 export const failMessage = style({});
 
 export const bottomBar = style({
-	height: '4rem',
+	height: 'max-content',
 	display: 'grid',
 	backgroundColor: themeContract.colors.darker,
 	justifyContent: 'center',
@@ -208,7 +207,8 @@ export const bottomBar = style({
 	gridTemplateColumns: 'minmax(0, 50rem) max-content max-content max-content',
 	gridTemplateRows: '100%',
 	alignItems: 'center',
-	paddingInline: '1.0rem',
+	padding: '1.0rem',
+	justifyItems: 'center',
 });
 
 export const passwordLength = style({
@@ -221,14 +221,55 @@ export const passwordLength = style({
 export const passwordInput = style([
 	input,
 	{
-		lineHeight: '1.5rem',
-		height: '3.0rem',
+		lineHeight: '1.75rem',
+		fontSize: '1.25rem',
+		minHeight: 'calc(3.5rem + 2px)',
+		height: 'max-content',
 		resize: 'none',
 		overflowY: 'auto',
-		scrollbarGutter: 'stable',
-		overflowWrap: 'break-word',
-		wordBreak: 'break-all',
+		lineBreak: 'anywhere',
 		paddingInline: '0.5ch',
+		display: 'grid',
+		gridTemplateColumns: '100%',
+		gridTemplateRows: '100%',
+		alignItems: 'start',
+		justifyItems: 'start',
+		cursor: 'text',
+		width: 'round(down, 100%, 1ch)',
+		border: 'none',
+	},
+]);
+
+const passwordInputText = style({
+	width: '100%',
+	height: '100%',
+	display: 'inline-block',
+	padding: 0,
+	margin: 0,
+	outline: 'none',
+	':active': {
+		outline: 'none',
+	},
+	boxSizing: 'border-box',
+	letterSpacing: 0,
+});
+
+export const passwordInputTextInvisible = style([
+	passwordInputText,
+	{
+		color: 'transparent',
+		caretColor: themeContract.colors.text,
+	},
+]);
+
+export const passwordInputTextDisplay = style([
+	passwordInputText,
+	{
+		position: 'absolute',
+		left: 0,
+		right: 0,
+		pointerEvents: 'none',
+		paddingInline: '0.5ch 0.5ch',
 	},
 ]);
 
@@ -238,3 +279,66 @@ export const timer = style([
 		fontFamily: 'monospace',
 	},
 ]);
+
+/* ================ mobile ================ */
+
+export const mobileLayout = style({
+	display: 'grid',
+	gridTemplateColumns: '100%',
+	gridTemplateRows: 'max-content max-content minmax(0,1fr) max-content',
+	gridTemplateAreas: `
+	"a"
+	"game-bar"
+	"b"
+	"c"
+	`,
+});
+
+export const mobileSubmissionList = style({
+	overflowY: 'scroll',
+	overflowX: 'hidden',
+	display: 'grid',
+	rowGap: '0.5rem',
+	padding: '0.5rem',
+	gridTemplateColumns: '100%',
+	gridAutoRows: 'max-content',
+	scrollbarWidth: 'none',
+});
+
+export const mobileInputArea = style({
+	display: 'grid',
+	padding: '0.5rem',
+	columnGap: '0.5rem',
+	gridTemplateColumns: 'minmax(0,1fr) max-content',
+	backgroundColor: themeContract.colors.darker,
+	justifyItems: 'center',
+});
+
+export const mobileButtonColumn = style({
+	display: 'grid',
+	gridTemplateColumns: '100%',
+	gridAutoRows: 'max-content',
+	rowGap: '0.5rem',
+	alignContent: 'end',
+	justifyItems: 'center',
+});
+
+export const mobileButton = style([
+	suggestButton,
+	{
+		width: '2rem',
+		height: '2rem',
+		borderRadius: '50%',
+	},
+]);
+
+export const mobilePasswordInput = style([
+	passwordInput,
+	{
+		height: 'calc(5.25rem + 2px)',
+	},
+]);
+
+export const mobileLength = style({
+	fontFamily: 'monospace',
+});

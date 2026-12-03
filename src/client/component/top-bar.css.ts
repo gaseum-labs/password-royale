@@ -90,3 +90,19 @@ export const errorBannerX = style({
 	cursor: 'pointer',
 	color: themeContract.colors.text,
 });
+
+export const mobileDropdown = style({
+	position: 'absolute',
+	top: '100%',
+	marginTop: '0.5rem',
+	backgroundColor: themeContract.colors.container,
+	borderRadius: '0.25rem',
+	padding: '1.0rem',
+	display: 'grid',
+	rowGap: '1.0rem',
+	justifyItems: 'center',
+	gridTemplateColumns: '100%',
+	gridAutoRows: 'max-content',
+	width: '10rem',
+	filter: 'drop-shadow(0 0.5rem 0.5rem #00000073)',
+});

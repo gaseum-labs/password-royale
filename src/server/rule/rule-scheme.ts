@@ -19,7 +19,7 @@ import * as lengthRules from './rules/length-rules.js';
 import * as tiesRules from './rules/ties-rules.js';
 import * as timeRules from './rules/time-rules.js';
 import * as wordRules from './rules/word-rules.js';
-import crypto from 'node:crypto';
+import * as crypto from 'node:crypto';
 import { Database } from '../database/index.js';
 import { parseOptionsCode } from '../../shared/options.js';
 import { getPicturePath } from '../../shared/asset-path.js';

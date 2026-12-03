@@ -85,15 +85,18 @@ export const button = style({
 	width: '100%',
 });
 
-export const suggestButton = style({
-	backgroundColor: themeContract.colors.accentText,
-	color: themeContract.colors.background,
+export const suggestButton = style([
+	button,
+	{
+		backgroundColor: themeContract.colors.accentText,
+		color: themeContract.colors.background,
 
-	':active': {
-		backgroundColor: themeContract.colors.background,
-		color: themeContract.colors.accentText,
+		':active': {
+			backgroundColor: themeContract.colors.background,
+			color: themeContract.colors.accentText,
+		},
 	},
-});
+]);
 
 export const titleText = style({
 	fontFamily: themeContract.titleFontFamily,

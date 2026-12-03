@@ -6,6 +6,7 @@ import { mainActions, useMainStore } from '../store.js';
 import { clsx } from 'clsx';
 import { navigate } from '../nav.js';
 import { AvatarDisplay } from './avatar.js';
+import { useIsMobile } from '../mobile.js';
 
 export type TopBarProps = {
 	avatarPath?: string | undefined;
@@ -14,6 +15,12 @@ export type TopBarProps = {
 };
 
 export const TopBar = ({ avatarPath, gameCode, className }: TopBarProps) => {
+	const [isExpanded, setIsExpanded] = React.useState(false);
+
+	const onClickAvatar = () => setIsExpanded(isExpanded => !isExpanded);
+
+	const isMobile = useIsMobile();
+
 	const errorMessage = useMainStore(state => state.errorMessage);
 
 	const onLeave = () => {
@@ -35,6 +42,42 @@ export const TopBar = ({ avatarPath, gameCode, className }: TopBarProps) => {
 		]);
 	};
 
+	const rightPartDesktop = (
+		<div className={style.rightPart}>
+			{gameCode != null && (
+				<span className={style.textButton} onClick={onLeave}>
+					Leave
+				</span>
+			)}
+			{avatarPath != null && (
+				<>
+					<a href="/auth/logout" className={style.textButton}>
+						Sign out
+					</a>
+					<AvatarDisplay path={avatarPath} />
+				</>
+			)}
+		</div>
+	);
+
+	const rightPartMobile = (
+		<div className={style.rightPart}>
+			{avatarPath != null && (
+				<AvatarDisplay path={avatarPath} onClick={onClickAvatar} />
+			)}
+			{avatarPath != null && isExpanded && (
+				<div className={style.mobileDropdown}>
+					<span className={style.textButton} onClick={onLeave}>
+						Leave
+					</span>
+					<a href="/auth/logout" className={style.textButton}>
+						Sign out
+					</a>
+				</div>
+			)}
+		</div>
+	);
+
 	return (
 		<div className={clsx(style.topBar, className)}>
 			<div />
@@ -49,21 +92,7 @@ export const TopBar = ({ avatarPath, gameCode, className }: TopBarProps) => {
 					)}
 				</span>
 			</div>
-			<div className={style.rightPart}>
-				{gameCode != null && (
-					<span className={style.textButton} onClick={onLeave}>
-						Leave
-					</span>
-				)}
-				{avatarPath != null && (
-					<>
-						<a href="/auth/logout" className={style.textButton}>
-							Sign out
-						</a>
-						<AvatarDisplay path={avatarPath} />
-					</>
-				)}
-			</div>
+			{isMobile ? rightPartMobile : rightPartDesktop}
 			{errorMessage != null && (
 				<div className={style.errorBanner}>
 					{errorMessage}

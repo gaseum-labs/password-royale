@@ -487,10 +487,7 @@ export const FormView = ({
 			/>
 			<div className={style.bottomRow}>
 				<button
-					className={clsx(
-						generalStyle.button,
-						generalStyle.suggestButton,
-					)}
+					className={generalStyle.suggestButton}
 					disabled={!canUpload}
 					onClick={onClickSave}
 				>

@@ -5,6 +5,7 @@ import fish from '../../src/public/avatar/fish.webp?url';
 import {
 	FoundGame,
 	GamePageDisplay,
+	GameState,
 	NonExistGame,
 } from '../../src/client/page/game-page.js';
 import { TopBar } from '../../src/client/component/top-bar.js';
@@ -12,11 +13,13 @@ import {
 	APIGame,
 	APIPlayer,
 	APIRule,
-	AVATAR_NAMES,
+	AvatarName,
 	Submission,
 } from '../../src/shared/api.js';
-import { newRandomSnowflake } from '../../src/client/client-snowflake.js';
+import { newRandomSnowflake } from '../../src/server/snowflake.js';
 import hawaii from '../../src/public/rules/hawaii.png?url';
+import { useImmer } from 'use-immer';
+import { chooseAvatarName } from '../../src/server/game/guest-avatar.js';
 
 const meta: Meta<typeof GamePageDisplay> = {
 	component: GamePageDisplay,
@@ -38,6 +41,13 @@ export const NonExistingGame: Story = {
 
 const USERNAMES = [
 	'balduvian',
+	'.varas',
+	'gnarwhal',
+	'sovietscotsman',
+	'wappy103',
+	'cloud_stratus',
+	'ethobot',
+	'numan1',
 	'ty.dolla_sign',
 	'simon',
 	'nebula_',
@@ -51,6 +61,28 @@ const USERNAMES = [
 	'momo',
 	'enure',
 	'imtimmy',
+	'nakinyko',
+	'eze',
+	'delayed_control',
+	'waddupmatty',
+	'daafuck3',
+	'heyclassyy',
+	'bruhbruh4473',
+	'saiph_and_sound',
+	'rand0numbanine',
+	'jxnmori',
+	'happycat188',
+	'786gangs',
+	'sam_altman',
+	'personwma',
+	'horror-g7j',
+	'mercifulldevil2603',
+	'kishoreg3307',
+	'acheremisin',
+	'hubbyhisar4602',
+	'jesalonboard',
+	'myplanetview',
+	'rohan.5',
 ];
 
 const randomElement = <T,>(array: Record<number, T> & { length: number }): T =>
@@ -118,9 +150,9 @@ const createReferenceGame = (): APIGame => {
 	};
 };
 
-const createReferencePlayer = (): APIPlayer => {
+const createReferencePlayer = (avatarName: AvatarName): APIPlayer => {
 	return {
-		avatarName: randomElement(AVATAR_NAMES),
+		avatarName,
 		isAdmin: false,
 		isAlive: true,
 		isGuest: false,
@@ -157,15 +189,12 @@ const createValidSubmission = (player: APIPlayer): Submission => {
 	};
 };
 
-const createInvalidSubmission = (
-	player: APIPlayer,
-	maxRound: number,
-): Submission => {
+const createInvalidSubmission = (player: APIPlayer): Submission => {
 	const password = genPassword();
 	return {
 		fail: { message: 'This password sucks', reason: 'rule', value: 1 },
 		length: password.length,
-		maxRound,
+		maxRound: 0,
 		password,
 		rank: 0,
 		status: 'invalid',
@@ -197,16 +226,33 @@ const createRule = ({
 	};
 };
 
-const game0 = createReferenceGame();
-const player0 = createReferencePlayer();
-game0.players.push(player0);
-game0.submissions.push(createPendingSubmission(player0));
-const player1 = createReferencePlayer();
-game0.players.push(player1);
-game0.submissions.push(createPendingSubmission(player1));
-const player2 = createReferencePlayer();
-game0.players.push(player2);
-game0.submissions.push(createPendingSubmission(player2));
+const prepareGame = (
+	players: { state: 'valid' | 'invalid' | 'pending'; kills?: number }[],
+): APIGame => {
+	const game = createReferenceGame();
+	for (const { state, kills } of players) {
+		const avatarName = chooseAvatarName(game.players);
+		const player = createReferencePlayer(avatarName);
+		if (kills != null) {
+			player.kills = kills;
+		}
+		game.players.push(player);
+		game.submissions.push(
+			(state === 'pending'
+				? createPendingSubmission
+				: state === 'valid'
+					? createValidSubmission
+					: createInvalidSubmission)(player),
+		);
+	}
+	return game;
+};
+
+const game0 = prepareGame([
+	{ state: 'pending' },
+	{ state: 'pending' },
+	{ state: 'pending' },
+]);
 
 export const Pregame: Story = {
 	args: {
@@ -223,28 +269,21 @@ export const Pregame: Story = {
 	},
 };
 
-const game1 = createReferenceGame();
-game1.phase = 'submitting';
-game1.rules = [createRule({ imageUrl: hawaii }), createRule()];
-game1.roundEndTime = Date.now() + 60000;
-const player3 = createReferencePlayer();
-game1.players.push(player3);
-game1.submissions.push(createPendingSubmission(player3));
-const player4 = createReferencePlayer();
-game1.players.push(player4);
-game1.submissions.push(createValidSubmission(player4));
-const player5 = createReferencePlayer();
-game1.players.push(player5);
-game1.submissions.push(createPendingSubmission(player5));
+const game0_k = prepareGame([
+	{ state: 'pending' },
+	{ state: 'pending' },
+	{ state: 'pending', kills: 1 },
+]);
+game0_k.hostSnowflake = game0_k.players[0].snowflake;
 
-export const Submitting: Story = {
+export const Kicking: Story = {
 	args: {
 		children: (
 			<FoundGame
-				game={game1}
-				password="M0mo564@"
+				game={game0_k}
+				password=""
 				setState={() => {}}
-				user={game1.players[0]}
+				user={game0_k.players[0]}
 			>
 				<TopBar avatarPath={fish} gameCode="6HN2" />
 			</FoundGame>
@@ -252,7 +291,48 @@ export const Submitting: Story = {
 	},
 };
 
-const game2 = createReferenceGame();
+const game1 = prepareGame([
+	{ state: 'valid' },
+	{ state: 'pending' },
+	{ state: 'pending' },
+]);
+game1.phase = 'submitting';
+game1.rules = [createRule({ imageUrl: hawaii }), createRule()];
+game1.roundEndTime = Date.now() + 60000;
+
+export const Submitting: Story = {
+	args: {},
+	render: () => {
+		const [gameState, setGameState] = useImmer<GameState>({
+			game: game1,
+			password:
+				'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+		});
+
+		return (
+			<GamePageDisplay>
+				<FoundGame
+					game={game1}
+					password={gameState.password}
+					setState={setGameState}
+					user={game1.players[1]}
+				>
+					<TopBar avatarPath={fish} gameCode="6HN2" />
+				</FoundGame>
+			</GamePageDisplay>
+		);
+	},
+};
+
+const game2 = prepareGame([
+	{ state: 'valid' },
+	{ state: 'valid' },
+	{ state: 'valid' },
+	{ state: 'invalid' },
+	{ state: 'invalid' },
+	{ state: 'invalid' },
+	{ state: 'invalid' },
+]);
 game2.phase = 'reveal';
 game2.rules = [
 	createRule({ imageUrl: hawaii }),
@@ -266,29 +346,6 @@ game2.rules = [
 ];
 game2.roundNumber = 3;
 game2.roundEndTime = Date.now() + 1200000;
-const player6 = createReferencePlayer();
-game2.players.push(player6);
-game2.submissions.push(createValidSubmission(player6));
-const player7 = createReferencePlayer();
-game2.players.push(player7);
-game2.submissions.push(createValidSubmission(player7));
-const player8 = createReferencePlayer();
-player8.kills = 1;
-game2.players.push(player8);
-game2.submissions.push(createValidSubmission(player8));
-const player9 = createReferencePlayer();
-game2.players.push(player9);
-game2.submissions.push(createInvalidSubmission(player9, 2));
-const player10 = createReferencePlayer();
-game2.players.push(player10);
-game2.submissions.push(createInvalidSubmission(player10, 2));
-const player11 = createReferencePlayer();
-player11.kills = 4;
-game2.players.push(player11);
-game2.submissions.push(createInvalidSubmission(player11, 1));
-const player12 = createReferencePlayer();
-game2.players.push(player12);
-game2.submissions.push(createInvalidSubmission(player12, 0));
 
 export const Reveal: Story = {
 	args: {
@@ -305,7 +362,15 @@ export const Reveal: Story = {
 	},
 };
 
-const game3 = createReferenceGame();
+const game3 = prepareGame([
+	{ state: 'valid' },
+	{ state: 'invalid' },
+	{ state: 'invalid', kills: 1 },
+	{ state: 'invalid' },
+	{ state: 'invalid' },
+	{ state: 'invalid', kills: 4 },
+	{ state: 'invalid' },
+]);
 game3.phase = 'end';
 game3.rules = [
 	createRule({ imageUrl: hawaii }),
@@ -318,30 +383,7 @@ game3.rules = [
 	createRule(),
 ];
 game3.roundNumber = 8;
-const player13 = createReferencePlayer();
-game3.players.push(player13);
-game3.submissions.push(createValidSubmission(player13));
-const player14 = createReferencePlayer();
-game3.players.push(player14);
-game3.submissions.push(createInvalidSubmission(player14, 7));
-const player15 = createReferencePlayer();
-player8.kills = 1;
-game3.players.push(player15);
-game3.submissions.push(createInvalidSubmission(player15, 7));
-const player16 = createReferencePlayer();
-game3.players.push(player16);
-game3.submissions.push(createInvalidSubmission(player16, 3));
-const player17 = createReferencePlayer();
-game3.players.push(player17);
-game3.submissions.push(createInvalidSubmission(player17, 2));
-const player18 = createReferencePlayer();
-player11.kills = 4;
-game3.players.push(player18);
-game3.submissions.push(createInvalidSubmission(player18, 0));
-const player19 = createReferencePlayer();
-game3.players.push(player19);
-game3.submissions.push(createInvalidSubmission(player19, 0));
-game3.winnerSnowflake = player13.snowflake;
+game3.winnerSnowflake = game3.players[0].snowflake;
 
 export const End: Story = {
 	args: {
@@ -351,6 +393,39 @@ export const End: Story = {
 				password="M0mo564@"
 				setState={() => {}}
 				user={game3.players[0]}
+			>
+				<TopBar avatarPath={fish} gameCode="6HN2" />
+			</FoundGame>
+		),
+	},
+};
+
+const game4 = prepareGame([
+	{ state: 'valid' },
+	{ state: 'valid', kills: 1 },
+	{ state: 'invalid', kills: 2 },
+	{ state: 'invalid' },
+	{ state: 'pending' },
+	{ state: 'pending' },
+	{ state: 'pending' },
+]);
+game4.phase = 'submitting';
+game4.rules = [createRule({ imageUrl: hawaii }), createRule()];
+game4.roundEndTime = Date.now() + 60000;
+
+export const Spectating: Story = {
+	args: {
+		children: (
+			<FoundGame
+				game={game4}
+				password=""
+				setState={() => {}}
+				user={{
+					isAdmin: false,
+					isGuest: false,
+					snowflake: newRandomSnowflake(),
+					username: 'spectator_1234',
+				}}
 			>
 				<TopBar avatarPath={fish} gameCode="6HN2" />
 			</FoundGame>

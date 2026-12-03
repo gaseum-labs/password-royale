@@ -182,7 +182,7 @@ export const filterLettersByCount = (
 	predicate: (count: number) => boolean,
 ): Set<string> => {
 	const letterToCount = new Map<string, number>();
-	for (const letter of word) {
+	for (const letter of word.toLowerCase()) {
 		letterToCount.set(letter, (letterToCount.get(letter) ?? 0) + 1);
 	}
 	return new Set(

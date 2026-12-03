@@ -8,8 +8,9 @@
 			"ESNext"
 		] /* Specify a set of bundled library declaration files that describe the target runtime environment. */,
 		"types": ["./module.d.ts"],
-		"module": "nodenext" /* Specify what module code is generated. */,
-		"rootDir": "../" /* Specify the root folder within your source files. */,
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"rootDir": "../",
 		"outDir": "../../dist",
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,

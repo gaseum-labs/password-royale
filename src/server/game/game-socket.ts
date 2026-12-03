@@ -48,7 +48,7 @@ import {
 	destroyGame,
 } from './game-state.js';
 import { Database } from '../database/index.js';
-import crypto from 'node:crypto';
+import * as crypto from 'node:crypto';
 import { IncomingMessage } from 'node:http';
 import { RequestError } from '../error.js';
 

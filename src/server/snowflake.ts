@@ -1,4 +1,4 @@
-import crypto from 'node:crypto';
+import * as crypto from 'node:crypto';
 
 export const newRandomSnowflake = (): string => {
 	const timestamp = BigInt(Date.now());

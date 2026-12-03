@@ -21,6 +21,9 @@ export const getAvatarPath = (
 			: getUserAvatarPath(owner.snowflake);
 };
 
-export const AvatarDisplay = ({ path }: { path: string }) => {
-	return <img className={style.avatar} src={path} />;
+export const AvatarDisplay = ({
+	path,
+	...rest
+}: { path: string } & React.HTMLProps<HTMLImageElement>) => {
+	return <img className={style.avatar} src={path} {...rest} />;
 };

@@ -11,7 +11,7 @@ export const labelItem = style({
 });
 
 export const buttonItem = style([gridItem, button]);
-export const suggestButtonItem = style([gridItem, button, suggestButton]);
+export const suggestButtonItem = style([gridItem, suggestButton]);
 
 export const menuPage = style([
 	page,

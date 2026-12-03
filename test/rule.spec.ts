@@ -1,5 +1,9 @@
 import { expect, test, describe } from 'vitest';
-import { createAllSideCasedRule } from '../src/server/rule/rules/case-rules.js';
+import {
+	createAllSideCasedRule,
+	createRepeatLettersCaseRule,
+	createUniqueLettersCaseRule,
+} from '../src/server/rule/rules/case-rules.js';
 import {
 	InternalGame,
 	InternalPlayer,
@@ -109,4 +113,26 @@ describe('at least n of the same number rule', () => {
 		expect(rule.validator(vp('34 kjiosad -34iojioa oo34_@'))).toBeTypeOf(
 			'string',
 		));
+});
+
+describe('all unique letters in a word must be case', () => {
+	const rule = createUniqueLettersCaseRule.create('uppercase');
+
+	test('Ff_LO | true', () => {
+		expect(rule.validator(vp('Ff_LO'))).toBe(undefined);
+	});
+	test('FF999LOi | false', () => {
+		expect(rule.validator(vp('FF999LOi'))).toBeTypeOf('string');
+	});
+});
+
+describe('all repeat letters in a word must be case', () => {
+	const rule = createRepeatLettersCaseRule.create('uppercase');
+
+	test('Ff_LO | false', () => {
+		expect(rule.validator(vp('Ff_LO'))).toBeTypeOf('string');
+	});
+	test('FF999LOi | true', () => {
+		expect(rule.validator(vp('FF999LOi'))).toBe(undefined);
+	});
 });
