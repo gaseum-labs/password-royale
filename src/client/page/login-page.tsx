@@ -83,7 +83,7 @@ export type LoginPageDisplayProps = { children: React.ReactNode };
 
 export const LoginPageDisplay = ({ children }: LoginPageDisplayProps) => {
 	return (
-		<div className={clsx(themeStyle.darkTheme, style.loginPage)}>
+		<div className={style.loginPage}>
 			<TopBar />
 			{children}
 		</div>

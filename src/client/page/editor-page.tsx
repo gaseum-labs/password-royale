@@ -50,13 +50,7 @@ export const EditorPage = ({ user }: { user: APIUser }) => {
 	});
 
 	return (
-		<div
-			className={clsx(
-				themeStyle.darkTheme,
-				generalStyle.page,
-				style.editorPage,
-			)}
-		>
+		<div className={style.editorPage}>
 			<TopBar avatarPath={getAvatarPath(user)} className={style.topBar} />
 
 			{form == null ? (

@@ -124,7 +124,7 @@ export const MenuPageDisplay = ({
 	const canSubmitGameCode = ongoingAction == null && gameCode.length === 4;
 
 	return (
-		<div className={clsx(style.menuPage, themeStyle.darkTheme)}>
+		<div className={style.menuPage}>
 			{topBar}
 			<div className={style.menu}>
 				<span className={style.labelItem}>Enter game code</span>

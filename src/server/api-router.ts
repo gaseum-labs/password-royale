@@ -23,6 +23,7 @@ import { saveUploadImage } from './database/database.js';
 import { getUserInfo } from './auth/auth-util.js';
 import { RequestError } from './error.js';
 import { short } from '../shared/util.js';
+import { getPublicAsset } from './asset.js';
 
 const router = express.Router();
 
@@ -90,7 +91,7 @@ router.get('/avatar/:snowflake', async (req, res) => {
 			const [timestamp] = parseSnowflake(snowflake);
 			const rotation = timestamp % 360;
 
-			const file = await fs.readFile('dist/public/avatar/fish.webp');
+			const file = await getPublicAsset('avatar/fish.webp');
 			const buffer = await new Sharp(file.buffer)
 				.modulate({
 					hue: rotation,
@@ -108,7 +109,8 @@ router.get('/avatar/:snowflake', async (req, res) => {
 			res.contentType(getContentType(extension));
 			res.send(file);
 		}
-	} catch {
+	} catch (error) {
+		console.error(error);
 		throw new RequestError('Avatar not found', 404);
 	}
 });

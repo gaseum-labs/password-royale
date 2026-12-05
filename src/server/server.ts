@@ -12,6 +12,10 @@ import { createServer } from 'vite';
 import { authRouter } from './auth/auth-router.js';
 import { apiRouter } from './api-router.js';
 import { RequestError } from './error.js';
+import {
+	createDevelopmentStaticMiddlewares,
+	createProductionStaticMiddlewares,
+} from './asset.js';
 
 app.enable('trust-proxy');
 
@@ -63,30 +67,9 @@ app.use('/api', apiRouter);
 app.use('/auth', authRouter);
 
 if (NODE_ENV === 'development') {
-	const viteApp = await createServer({
-		configFile: 'vite.config.js',
-		server: { middlewareMode: true },
-	});
-	app.use(viteApp.middlewares);
+	app.use(await createDevelopmentStaticMiddlewares());
 } else {
-	app.use(
-		express.static('dist/public', {
-			index: false,
-			cacheControl: true,
-			maxAge: 864000000,
-			immutable: true,
-		}),
-	);
-
-	app.get('/{*path}.{:ext}', (req, res) => res.sendStatus(404));
-
-	app.get('/{*path}', async (req, res) => {
-		const htmlFile = await fs.readFile('dist/public/index.html');
-		res.contentType('text/html');
-		res.send(htmlFile);
-	});
-
-	app.use((req, res) => res.sendStatus(404));
+	app.use(createProductionStaticMiddlewares());
 }
 
 const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
@@ -101,8 +84,8 @@ const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
 
 app.use(errorHandler);
 
-httpServer.listen(PORT);
-httpsServer?.listen(SSL_PORT);
+httpServer.listen(PORT, '0.0.0.0');
+httpsServer?.listen(SSL_PORT, '0.0.0.0');
 
 console.log(
 	`app listening on ${PORT}${httpsServer != null ? ` | https on ${SSL_PORT}` : ''}`,

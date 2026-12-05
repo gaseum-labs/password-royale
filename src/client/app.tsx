@@ -7,6 +7,8 @@ import { useNav } from './nav.js';
 import { UnknownPage } from './page/unknown-page.js';
 import { EditorPage } from './page/editor-page.js';
 import { LoadingPage } from './page/loading-page.js';
+import { useTheme } from './theme.js';
+import { darkTheme } from './theme.css.js';
 
 export const App = () => {
 	const user = useMainStore(state => state.user);
@@ -14,6 +16,8 @@ export const App = () => {
 	const path = useNav();
 	const firstPart = path[0];
 	const secondPart = path.at(1);
+
+	useTheme(darkTheme);
 
 	if (user === LOGGING_IN) {
 		return <LoadingPage />;

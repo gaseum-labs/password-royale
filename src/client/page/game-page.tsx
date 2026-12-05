@@ -119,11 +119,7 @@ export const GamePage = ({ user, code }: { user: APIUser; code: string }) => {
 export type GamePageDisplayProps = { children: React.JSX.Element };
 
 export const GamePageDisplay = ({ children }: GamePageDisplayProps) => {
-	return (
-		<div className={clsx(style.gamePage, themeStyle.darkTheme)}>
-			{children}
-		</div>
-	);
+	return <div className={style.gamePage}>{children}</div>;
 };
 
 type AdvanceProps = {

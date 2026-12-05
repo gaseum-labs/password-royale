@@ -1,5 +1,9 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { themeContract } from './theme.css.js';
+
+globalStyle('body', {
+	backgroundColor: themeContract.colors.darker,
+});
 
 export const linkReset = style({
 	textDecoration: 'none',
